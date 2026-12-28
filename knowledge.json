@@ -1,0 +1,254 @@
+{
+ "algorithms": [
+  {
+   "id": "rsa",
+   "name": "RSA",
+   "type": "Encryption and signatures",
+   "status": "vulnerable",
+   "pattern": "\\brsa\\b",
+   "why": "Shor’s algorithm factors large numbers efficiently, so every RSA key size can be broken.",
+   "fix": "ML-KEM (Kyber) for key exchange and ML-DSA (Dilithium) for signatures"
+  },
+  {
+   "id": "ecc",
+   "name": "ECC, ECDSA, ECDH",
+   "type": "Elliptic-curve crypto",
+   "status": "vulnerable",
+   "pattern": "\\b(ecc|ecdsa|ecdh|elliptic|x25519|ed25519|p-?256|secp256k1)\\b",
+   "why": "Shor’s algorithm also solves the elliptic-curve discrete log, so P-256, X25519 and similar curves fall.",
+   "fix": "hybrid X25519 plus ML-KEM now, then ML-DSA or SLH-DSA for signatures"
+  },
+  {
+   "id": "dh",
+   "name": "Diffie-Hellman (DH, DHE)",
+   "type": "Key exchange",
+   "status": "vulnerable",
+   "pattern": "\\b(diffie|dhe?)\\b",
+   "why": "The discrete log problem behind DH is solved by Shor’s algorithm.",
+   "fix": "ML-KEM (Kyber), ideally in hybrid mode"
+  },
+  {
+   "id": "aes128",
+   "name": "AES-128",
+   "type": "Symmetric encryption",
+   "status": "weak",
+   "pattern": "aes[- ]?128",
+   "why": "Grover’s algorithm cuts effective strength to about 64 bits, too low for long-term secrets.",
+   "fix": "upgrade to AES-256"
+  },
+  {
+   "id": "aes256",
+   "name": "AES-256",
+   "type": "Symmetric encryption",
+   "status": "safe",
+   "pattern": "aes[- ]?256",
+   "why": "Keeps about 128-bit strength against Grover’s algorithm.",
+   "fix": "keep it"
+  },
+  {
+   "id": "3des",
+   "name": "3DES",
+   "type": "Legacy cipher",
+   "status": "weak",
+   "pattern": "3des|triple[- ]?des",
+   "why": "Already deprecated: small 64-bit blocks and a thin safety margin even before quantum attacks.",
+   "fix": "replace with AES-256-GCM"
+  },
+  {
+   "id": "sha1",
+   "name": "SHA-1",
+   "type": "Hash function",
+   "status": "weak",
+   "pattern": "sha[- ]?1\\b",
+   "why": "Collisions are already practical on ordinary computers.",
+   "fix": "use SHA-256 or SHA-3"
+  },
+  {
+   "id": "md5",
+   "name": "MD5",
+   "type": "Hash function",
+   "status": "weak",
+   "pattern": "\\bmd5\\b",
+   "why": "Broken for collisions for many years.",
+   "fix": "use SHA-256 or SHA-3"
+  },
+  {
+   "id": "sha256",
+   "name": "SHA-256",
+   "type": "Hash function",
+   "status": "safe",
+   "pattern": "sha[- ]?256",
+   "why": "Grover’s algorithm only lowers preimage security to about 128 bits, which is still fine.",
+   "fix": "keep it"
+  },
+  {
+   "id": "sha3",
+   "name": "SHA-3, SHA-384, SHA-512",
+   "type": "Hash function",
+   "status": "safe",
+   "pattern": "sha[- ]?(3|384|512)",
+   "why": "Strong margins against both classical and quantum attacks.",
+   "fix": "keep it"
+  },
+  {
+   "id": "kyber",
+   "name": "ML-KEM (Kyber)",
+   "type": "Post-quantum key exchange",
+   "status": "safe",
+   "pattern": "kyber|ml-?kem",
+   "why": "NIST standard FIPS 203, based on lattice problems.",
+   "fix": "keep it"
+  },
+  {
+   "id": "dili",
+   "name": "ML-DSA (Dilithium)",
+   "type": "Post-quantum signatures",
+   "status": "safe",
+   "pattern": "dilithium|ml-?dsa",
+   "why": "NIST standard FIPS 204, based on lattice problems.",
+   "fix": "keep it"
+  },
+  {
+   "id": "sph",
+   "name": "SLH-DSA (SPHINCS+)",
+   "type": "Post-quantum signatures",
+   "status": "safe",
+   "pattern": "sphincs|slh-?dsa",
+   "why": "NIST standard FIPS 205, relies only on hash functions.",
+   "fix": "keep it"
+  }
+ ],
+ "knowledge": [
+  {
+   "keywords": [
+    "kyber",
+    "ml-kem",
+    "mlkem",
+    "fips 203"
+   ],
+   "answer": "ML-KEM (formerly CRYSTALS-Kyber) is the NIST standard for post-quantum key exchange (FIPS 203). It is based on lattice problems that quantum computers are not known to solve. It is usually deployed in hybrid mode alongside X25519."
+  },
+  {
+   "keywords": [
+    "dilithium",
+    "ml-dsa",
+    "sphincs",
+    "slh-dsa",
+    "signature",
+    "signatures"
+   ],
+   "answer": "For digital signatures NIST standardized ML-DSA (Dilithium, FIPS 204) and SLH-DSA (SPHINCS+, FIPS 205). ML-DSA is the general-purpose choice. SLH-DSA is slower but depends only on hash functions."
+  },
+  {
+   "keywords": [
+    "shor"
+   ],
+   "answer": "Shor’s algorithm lets a quantum computer factor large numbers and solve discrete logarithms in polynomial time. That breaks RSA, Diffie-Hellman and elliptic-curve cryptography."
+  },
+  {
+   "keywords": [
+    "grover"
+   ],
+   "answer": "Grover’s algorithm gives a square-root speedup for brute-force search. It halves the effective bits of symmetric keys, so AES-128 drops to about 64 bits while AES-256 stays near 128."
+  },
+  {
+   "keywords": [
+    "harvest",
+    "hndl",
+    "record",
+    "store now"
+   ],
+   "answer": "Harvest now, decrypt later means an attacker records your encrypted traffic today and decrypts it when a quantum computer is available. Anything that must stay secret for 10 or more years should move to post-quantum protection first."
+  },
+  {
+   "keywords": [
+    "hybrid"
+   ],
+   "answer": "Hybrid mode combines a classical exchange (such as X25519) with a post-quantum one (such as ML-KEM) and derives the key from both. You stay safe if either part holds, which is why browsers and cloud providers use it during the transition."
+  },
+  {
+   "keywords": [
+    "migrate",
+    "migration",
+    "move",
+    "switch",
+    "upgrade",
+    "replace"
+   ],
+   "answer": "A practical migration path: 1) inventory where cryptography is used, 2) rank data by how long it must stay secret, 3) switch key exchange to hybrid ML-KEM, 4) move signatures to ML-DSA, 5) upgrade AES-128 to AES-256, 6) keep algorithms configurable so you can swap them later."
+  },
+  {
+   "keywords": [
+    "rsa"
+   ],
+   "answer": "RSA relies on the difficulty of factoring, which Shor’s algorithm solves on a large quantum computer. Increasing the key size does not help. Plan to replace it with ML-KEM for key exchange and ML-DSA for signatures."
+  },
+  {
+   "keywords": [
+    "aes",
+    "symmetric"
+   ],
+   "answer": "Symmetric ciphers are much less affected than public-key ones. Grover’s algorithm halves effective key strength, so use AES-256 for anything long-lived."
+  },
+  {
+   "keywords": [
+    "hash",
+    "sha",
+    "sha-256"
+   ],
+   "answer": "Hash functions hold up well. SHA-256 and SHA-3 keep about 128-bit security against quantum search. Retire SHA-1 and MD5, which are already broken."
+  },
+  {
+   "keywords": [
+    "qkd",
+    "quantum key distribution"
+   ],
+   "answer": "Quantum key distribution (QKD) uses physics and special hardware to share keys. Post-quantum cryptography (PQC) uses new math on ordinary computers. Most organizations choose PQC because it deploys over today’s networks."
+  },
+  {
+   "keywords": [
+    "nist",
+    "standard",
+    "standards"
+   ],
+   "answer": "NIST finalized the first post-quantum standards in 2024: FIPS 203 (ML-KEM), FIPS 204 (ML-DSA) and FIPS 205 (SLH-DSA)."
+  },
+  {
+   "keywords": [
+    "when",
+    "timeline",
+    "qday",
+    "q-day",
+    "soon"
+   ],
+   "answer": "Nobody knows exactly when a quantum computer will break RSA. Many experts estimate the 2030s. Migrations take years, which is why starting now is recommended."
+  },
+  {
+   "keywords": [
+    "tls",
+    "https",
+    "ssl",
+    "website",
+    "vpn"
+   ],
+   "answer": "For TLS, enable hybrid key exchange (X25519 with ML-KEM) on your server or CDN, then plan for post-quantum certificates once your tooling supports them."
+  },
+  {
+   "keywords": [
+    "agility",
+    "agile"
+   ],
+   "answer": "Crypto-agility means algorithms are configuration, not hard-coded. It lets you replace a broken algorithm quickly, and it is the most useful habit for the post-quantum transition."
+  },
+  {
+   "keywords": [
+    "hello",
+    "hi",
+    "hey",
+    "help",
+    "who"
+   ],
+   "answer": "I am QuantumShield, a post-quantum security assistant. Ask me about Kyber, Shor’s algorithm, migration plans, or tell me which algorithms you use and I will score them."
+  }
+ ]
+}

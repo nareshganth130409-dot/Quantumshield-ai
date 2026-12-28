@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QuantumShield AI</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#eef3f7;--card:#fff;--ink:#12243a;--mute:#5a6b80;--line:#d3dde8;--acc:#3b4cca;--accb:#e8eafc;--bad:#c42b1c;--warn:#b26a00;--ok:#16793f;--badb:#fde8e5;--warnb:#fff1d6;--okb:#e0f5e8;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1626;--card:#15203a;--ink:#e8eef8;--mute:#93a3b9;--line:#26345a;--acc:#97a3ff;--accb:#222c5a;--bad:#ff8a7c;--warn:#f0b04a;--ok:#5fd18a;--badb:#40201f;--warnb:#3b2d12;--okb:#173a28;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1626;--card:#15203a;--ink:#e8eef8;--mute:#93a3b9;--line:#26345a;--acc:#97a3ff;--accb:#222c5a;--bad:#ff8a7c;--warn:#f0b04a;--ok:#5fd18a;--badb:#40201f;--warnb:#3b2d12;--okb:#173a28;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:clamp(28px,6vw,44px);line-height:1.05;margin:8px 0 6px;font-weight:800;letter-spacing:-.02em}
+h2{font-size:22px;margin:22px 0 6px}h3{font-size:17px;margin:20px 0 6px}
+.mute{color:var(--mute)}p{margin:6px 0}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin:18px 0 0}
+.tab{background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);font:inherit;font-weight:600;padding:10px 12px;cursor:pointer;white-space:nowrap}
+.tab.on{color:var(--ink);border-bottom-color:var(--acc)}
+.pan{display:none}.pan.on{display:block}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{background:var(--acc);color:var(--bg);border:0;border-radius:6px;padding:9px 16px;font-weight:600;cursor:pointer}
+.btn.g{background:none;color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:10px}
+.al{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.al small{color:var(--mute)}.al.on{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc);background:var(--accb)}
+.bd{align-self:flex-start;font-size:13px;font-weight:600;border-radius:4px;padding:1px 8px;margin-top:4px}
+.b-v{background:var(--badb);color:var(--bad)}.b-w{background:var(--warnb);color:var(--warn)}.b-s{background:var(--okb);color:var(--ok)}
+.ok{--c:var(--ok)}.warn{--c:var(--warn)}.bad{--c:var(--bad)}
+.gauge{display:flex;align-items:center;gap:20px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:20px;padding-top:16px}
+.gauge svg{width:230px;max-width:100%}.gauge .n{font-size:46px;font-weight:800;fill:var(--c)}
+.gauge .t{font-size:26px;font-weight:800;color:var(--c)}
+li{margin:5px 0}
+.find{border-left:4px solid var(--c);padding:2px 0 2px 12px;margin:10px 0}
+.log{height:330px;overflow-y:auto;border:1px solid var(--line);background:var(--card);border-radius:6px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:85%;padding:8px 12px;border-radius:10px;white-space:pre-wrap}
+.m.b{background:var(--accb);align-self:flex-start}.m.u{background:var(--acc);color:var(--bg);align-self:flex-end}
+.chip{background:none;border:1px solid var(--line);border-radius:99px;padding:5px 12px;cursor:pointer;font-size:14px}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:9px 12px}
+textarea{resize:vertical}
+.step{border-top:1px solid var(--line);padding:8px 0}.step b{display:block}
+.hex{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;overflow-wrap:anywhere;color:var(--mute)}
+.note{background:var(--warnb);border-left:4px solid var(--warn);padding:8px 12px;margin:12px 0;border-radius:0 6px 6px 0}
+.opt{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;cursor:pointer}
+.opt.good{background:var(--okb);border-color:var(--ok)}.opt.wrong{background:var(--badb);border-color:var(--bad)}
+.q{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+#dr{font-weight:600;color:var(--c);margin:8px 0}
+footer{margin-top:36px;color:var(--mute);font-size:14px}
+</style></head><body><div class="wrap">
+<h1>QuantumShield AI</h1>
+<p class="mute">Find out which parts of your security break in the post-quantum era, and how to fix them.</p>
+<nav class="tabs">
+<button class="tab on" data-t="chk">Risk checker</button><button class="tab" data-t="bot">Ask the assistant</button><button class="tab" data-t="sec">Secure chat demo</button><button class="tab" data-t="rep">Report</button><button class="tab" data-t="learn">Learn and quiz</button>
+</nav>
+
+<section id="chk" class="pan on">
+<h2>What does your system use?</h2>
+<p class="mute">Tap every algorithm your website, app or network relies on.</p>
+<div id="algos" class="grid"></div>
+<div class="row"><button class="btn g" id="sample">Load sample setup</button><button class="btn g" id="clear">Clear all</button></div>
+<div id="res"></div>
+</section>
+
+<section id="bot" class="pan">
+<h2>Ask the assistant</h2>
+<p class="mute">Ask about post-quantum security, or describe your setup, for example “my site uses RSA and AES-128”.</p>
+<div class="row" id="chips"></div>
+<div class="log" id="log"></div>
+<form class="row" id="f" onsubmit="return false"><input id="q" placeholder="Type your question" aria-label="Your question" autocomplete="off"><button class="btn" id="go" type="button">Send</button></form>
+<p class="mute" id="src"></p>
+</section>
+
+<section id="sec" class="pan">
+<h2>Secure chat demo</h2>
+<p class="mute">Type a message and watch it travel through a hybrid encryption scheme: a classical key exchange and a post-quantum one, combined into a single AES-256 key.</p>
+<div class="note" id="modeinfo">The classical ECDH and AES-256-GCM steps run for real in your browser. Browsers have no ML-KEM yet, so that step is simulated here. The Python backend with liboqs performs the real one.</div>
+<textarea id="msg" rows="2" aria-label="Message">Meet me at the library at 5 PM.</textarea>
+<div class="row"><button class="btn" id="enc">Encrypt and send</button></div>
+<div id="out"></div>
+<div class="row" id="dec" style="display:none"><button class="btn g" id="d1">Bob decrypts</button><button class="btn g" id="d2">Tamper with the message, then decrypt</button></div>
+<div id="dr" role="status"></div>
+</section>
+
+<section id="rep" class="pan">
+<h2>Security report</h2>
+<p class="mute">Built from your selections in the Risk checker. Copy it into your project document.</p>
+<textarea id="rt" rows="20" readonly aria-label="Report text"></textarea>
+<div class="row"><button class="btn" id="cp">Copy report</button><span id="cpm" class="mute" role="status"></span></div>
+</section>
+
+<section id="learn" class="pan">
+<h2>Three ideas to know</h2>
+<h3>Shor’s algorithm</h3><p>A quantum algorithm that solves factoring and discrete logarithms quickly. It breaks RSA, Diffie-Hellman and elliptic-curve cryptography at any key size.</p>
+<h3>Grover’s algorithm</h3><p>A quantum search that speeds up brute force by a square root. It halves the effective strength of symmetric keys and hashes, so AES-256 and SHA-256 stay safe.</p>
+<h3>Harvest now, decrypt later</h3><p>Attackers can record encrypted traffic today and decrypt it once quantum computers arrive. Data that must stay secret for many years needs protection now.</p>
+<h2>Test yourself</h2>
+<div id="quiz"></div><p id="qs" style="font-weight:600"></p>
+</section>
+
+<footer>Built from three workshops: Quantum Cyber Security (VIT), Build Your Own AI Assistant, and UI/UX Design with Figma and AI (SRiSHTi 2K26).</footer>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const L={v:['Vulnerable','b-v'],w:['Weak','b-w'],s:['Safe','b-s']};
+const A=[
+{id:'rsa',n:'RSA',d:'Encryption and signatures',s:'v',r:/\brsa\b/,w:'Shor’s algorithm factors large numbers efficiently, so every RSA key size can be broken.',f:'ML-KEM (Kyber) for key exchange and ML-DSA (Dilithium) for signatures'},
+{id:'ecc',n:'ECC, ECDSA, ECDH',d:'Elliptic-curve crypto',s:'v',r:/\b(ecc|ecdsa|ecdh|elliptic|x25519|ed25519|p-?256|secp256k1)\b/,w:'Shor’s algorithm also solves the elliptic-curve discrete log, so P-256, X25519 and similar curves fall.',f:'hybrid X25519 plus ML-KEM now, then ML-DSA or SLH-DSA for signatures'},
+{id:'dh',n:'Diffie-Hellman (DH, DHE)',d:'Key exchange',s:'v',r:/\b(diffie|dhe?)\b/,w:'The discrete log problem behind DH is solved by Shor’s algorithm.',f:'ML-KEM (Kyber), ideally in hybrid mode'},
+{id:'aes128',n:'AES-128',d:'Symmetric encryption',s:'w',r:/aes[- ]?128/,w:'Grover’s algorithm cuts effective strength to about 64 bits, too low for long-term secrets.',f:'upgrade to AES-256'},
+{id:'aes256',n:'AES-256',d:'Symmetric encryption',s:'s',r:/aes[- ]?256/,w:'Keeps about 128-bit strength against Grover’s algorithm.',f:'keep it'},
+{id:'3des',n:'3DES',d:'Legacy cipher',s:'w',r:/3des|triple[- ]?des/,w:'Already deprecated: small 64-bit blocks and a thin safety margin even before quantum attacks.',f:'replace with AES-256-GCM'},
+{id:'sha1',n:'SHA-1',d:'Hash function',s:'w',r:/sha[- ]?1\b/,w:'Collisions are already practical on ordinary computers.',f:'use SHA-256 or SHA-3'},
+{id:'md5',n:'MD5',d:'Hash function',s:'w',r:/\bmd5\b/,w:'Broken for collisions for many years.',f:'use SHA-256 or SHA-3'},
+{id:'sha256',n:'SHA-256',d:'Hash function',s:'s',r:/sha[- ]?256/,w:'Grover’s algorithm only lowers preimage security to about 128 bits, which is still fine.',f:'keep it'},
+{id:'sha3',n:'SHA-3, SHA-384, SHA-512',d:'Hash function',s:'s',r:/sha[- ]?(3|384|512)/,w:'Strong margins against both classical and quantum attacks.',f:'keep it'},
+{id:'kyber',n:'ML-KEM (Kyber)',d:'Post-quantum key exchange',s:'s',r:/kyber|ml-?kem/,w:'NIST standard FIPS 203, based on lattice problems.',f:'keep it'},
+{id:'dili',n:'ML-DSA (Dilithium)',d:'Post-quantum signatures',s:'s',r:/dilithium|ml-?dsa/,w:'NIST standard FIPS 204, based on lattice problems.',f:'keep it'},
+{id:'sph',n:'SLH-DSA (SPHINCS+)',d:'Post-quantum signatures',s:'s',r:/sphincs|slh-?dsa/,w:'NIST standard FIPS 205, relies only on hash functions.',f:'keep it'}
+];
+const K=[
+[['kyber','ml-kem','mlkem','fips 203'],'ML-KEM (formerly CRYSTALS-Kyber) is the NIST standard for post-quantum key exchange (FIPS 203). It is based on lattice problems that quantum computers are not known to solve. It is usually deployed in hybrid mode alongside X25519.'],
+[['dilithium','ml-dsa','sphincs','slh-dsa','signature','signatures'],'For digital signatures NIST standardized ML-DSA (Dilithium, FIPS 204) and SLH-DSA (SPHINCS+, FIPS 205). ML-DSA is the general-purpose choice. SLH-DSA is slower but depends only on hash functions.'],
+[['shor'],'Shor’s algorithm lets a quantum computer factor large numbers and solve discrete logarithms in polynomial time. That breaks RSA, Diffie-Hellman and elliptic-curve cryptography.'],
+[['grover'],'Grover’s algorithm gives a square-root speedup for brute-force search. It halves the effective bits of symmetric keys, so AES-128 drops to about 64 bits while AES-256 stays near 128.'],
+[['harvest','hndl','record','store now'],'Harvest now, decrypt later means an attacker records your encrypted traffic today and decrypts it when a quantum computer is available. Anything that must stay secret for 10 or more years should move to post-quantum protection first.'],
+[['hybrid'],'Hybrid mode combines a classical exchange (such as X25519) with a post-quantum one (such as ML-KEM) and derives the key from both. You stay safe if either part holds, which is why browsers and cloud providers use it during the transition.'],
+[['migrate','migration','move','switch','upgrade','replace'],'A practical migration path: 1) inventory where cryptography is used, 2) rank data by how long it must stay secret, 3) switch key exchange to hybrid ML-KEM, 4) move signatures to ML-DSA, 5) upgrade AES-128 to AES-256, 6) keep algorithms configurable so you can swap them later.'],
+[['rsa'],'RSA relies on the difficulty of factoring, which Shor’s algorithm solves on a large quantum computer. Increasing the key size does not help. Plan to replace it with ML-KEM for key exchange and ML-DSA for signatures.'],
+[['aes','symmetric'],'Symmetric ciphers are much less affected than public-key ones. Grover’s algorithm halves effective key strength, so use AES-256 for anything long-lived.'],
+[['hash','sha','sha-256'],'Hash functions hold up well. SHA-256 and SHA-3 keep about 128-bit security against quantum search. Retire SHA-1 and MD5, which are already broken.'],
+[['qkd','quantum key distribution'],'Quantum key distribution (QKD) uses physics and special hardware to share keys. Post-quantum cryptography (PQC) uses new math on ordinary computers. Most organizations choose PQC because it deploys over today’s networks.'],
+[['nist','standard','standards'],'NIST finalized the first post-quantum standards in 2024: FIPS 203 (ML-KEM), FIPS 204 (ML-DSA) and FIPS 205 (SLH-DSA).'],
+[['when','timeline','qday','q-day','soon'],'Nobody knows exactly when a quantum computer will break RSA. Many experts estimate the 2030s. Migrations take years, which is why starting now is recommended.'],
+[['tls','https','ssl','website','vpn'],'For TLS, enable hybrid key exchange (X25519 with ML-KEM) on your server or CDN, then plan for post-quantum certificates once your tooling supports them.'],
+[['agility','agile'],'Crypto-agility means algorithms are configuration, not hard-coded. It lets you replace a broken algorithm quickly, and it is the most useful habit for the post-quantum transition.'],
+[['hello','hi','hey','help','who'],'I am QuantumShield, a post-quantum security assistant. Ask me about Kyber, Shor’s algorithm, migration plans, or tell me which algorithms you use and I will score them.']
+];
+const sel=new Set(['rsa','ecc','aes128','sha256']);
+const score=()=>{if(!sel.size)return null;let p=0;sel.forEach(i=>{const s=A.find(a=>a.id==i).s;p+=s=='v'?28:s=='w'?12:0});return Math.max(0,100-p)};
+const grade=s=>s>=80?['Quantum-ready','ok']:s>=50?['At risk','warn']:['Critical','bad'];
+const items=()=>[...sel].map(i=>A.find(a=>a.id==i));
+function steps(it){const v=it.filter(a=>a.s=='v'),w=it.filter(a=>a.s=='w'),s=['Inventory every place cryptography is used: TLS, VPN, code signing, databases and backups.'];
+v.forEach(a=>s.push('Replace '+a.n+': '+a.f+'.'));w.forEach(a=>s.push('Fix '+a.n+': '+a.f+'.'));
+if(v.length)s.push('Deploy hybrid mode (classical plus post-quantum) during the transition.','Protect data that must stay secret for 10 or more years first.');
+s.push('Keep algorithm choices in configuration so they can be swapped later.','Re-scan after each change.');return s}
+function report(){const it=items(),sc=score();if(!it.length)return 'Select algorithms in the Risk checker to generate a report.';
+return 'QUANTUMSHIELD AI SECURITY REPORT\nDate: '+new Date().toLocaleDateString()+'\nQuantum-readiness score: '+sc+'/100 ('+grade(sc)[0]+')\n\nFINDINGS\n'+it.map(a=>'['+L[a.s][0]+'] '+a.n+': '+a.w+(a.s=='s'?'':'\n    Fix: '+a.f+'.')).join('\n')+'\n\nMIGRATION CHECKLIST\n'+steps(it).map(s=>'[ ] '+s).join('\n')}
+function render(){
+$('#algos').innerHTML=A.map(a=>'<button class="al'+(sel.has(a.id)?' on':'')+'" data-id="'+a.id+'" aria-pressed="'+sel.has(a.id)+'"><b>'+a.n+'</b><small>'+a.d+'</small><span class="bd '+L[a.s][1]+'">'+L[a.s][0]+'</span></button>').join('');
+const sc=score(),r=$('#res'),it=items();
+if(sc===null){r.innerHTML='<p class="mute" style="margin-top:20px">Select at least one algorithm to see your score.</p>'}
+else{const g=grade(sc),len=282.7*sc/100,bad=it.filter(a=>a.s!='s');
+r.innerHTML='<div class="gauge '+g[1]+'"><svg viewBox="0 0 200 120" role="img" aria-label="Score '+sc+' out of 100"><path d="M10 105A90 90 0 0 1 190 105" fill="none" stroke="var(--line)" stroke-width="14" stroke-linecap="round"/><path d="M10 105A90 90 0 0 1 190 105" fill="none" stroke="var(--c)" stroke-width="14" stroke-linecap="round" stroke-dasharray="'+len+' 283"/><text class="n" x="100" y="98" text-anchor="middle">'+sc+'</text></svg><div><div class="t">'+g[0]+'</div><div class="mute">Quantum-readiness score out of 100</div></div></div>'
++(bad.length?'<h3>What needs attention</h3>'+bad.map(a=>'<div class="find '+(a.s=='v'?'bad':'warn')+'"><b>'+a.n+'</b>: '+a.w+'<br>Fix: '+a.f+'.</div>').join(''):'<p>Nothing you selected is at risk. Keep reviewing as standards evolve.</p>')
++'<h3>Migration checklist</h3><ol>'+steps(it).map(s=>'<li>'+s+'</li>').join('')+'</ol>'}
+$('#rt').value=report();serverReport()}
+$('#algos').onclick=e=>{const b=e.target.closest('.al');if(!b)return;const i=b.dataset.id;sel.has(i)?sel.delete(i):sel.add(i);render()};
+$('#sample').onclick=()=>{sel.clear();['rsa','ecc','dh','aes128','sha1','sha256'].forEach(i=>sel.add(i));render()};
+$('#clear').onclick=()=>{sel.clear();render()};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab,.pan').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('#'+b.dataset.t).classList.add('on')});
+
+/* Assistant */
+const log=$('#log');
+function say(t,c){const d=document.createElement('div');d.className='m '+c;d.textContent=t;log.append(d);log.scrollTop=log.scrollHeight}
+function askLocal(q,echo){q=q.trim();if(!q)return;if(echo!==false)say(q,'u');const t=q.toLowerCase(),out=[],hits=A.filter(a=>a.r.test(t));
+if(hits.length){hits.forEach(a=>sel.add(a.id));out.push('Here is what I found in your setup:\n'+hits.map(a=>'• '+a.n+' ('+L[a.s][0]+'): '+a.w+(a.s=='s'?'':' Fix: '+a.f+'.')).join('\n')+'\n\nI added these to your Risk checker. Your score is now '+score()+'/100.')}
+const k=K.map(e=>[e[0].filter(w=>new RegExp('\\b'+w.replace(/[-.]/g,'\\$&')+'\\b').test(t)).length,e[1]]).sort((a,b)=>b[0]-a[0])[0];
+if(k[0]>0&&!(hits.length&&k[1]===K[7][1]))out.push(k[1]);
+if(!out.length)out.push('I do not have an answer for that yet. Try asking about Kyber, Shor’s algorithm, harvest now decrypt later, hybrid encryption or migration, or list the algorithms you use.');
+setTimeout(()=>{say(out.join('\n\n'),'b');render()},350)}
+const hist=[];
+async function ask(q){q=q.trim();if(!q)return;say(q,'u');
+try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,history:hist.slice(-10)})});if(!r.ok)throw 0;const d=await r.json();(d.detected||[]).forEach(i=>sel.add(i));say(d.reply,'b');hist.push({role:'user',content:q},{role:'assistant',content:d.reply});$('#src').textContent='Answered by: '+(d.source=='claude'?'Claude (LLM)':'built-in knowledge base');render()}
+catch(e){$('#src').textContent='Answered by: offline knowledge base (backend not reachable)';askLocal(q,false)}}
+['What is Kyber?','Should I move from RSA?','My site uses RSA, ECC and AES-128','What is harvest now, decrypt later?'].forEach(t=>{const b=document.createElement('button');b.className='chip';b.textContent=t;b.onclick=()=>ask(t);$('#chips').append(b)});
+$('#go').onclick=()=>{ask($('#q').value);$('#q').value=''};
+$('#q').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();$('#go').click()}};
+say('Hi, I am QuantumShield. Ask me about post-quantum security, or tell me which algorithms you use.','b');
+
+/* Hybrid encryption demo */
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+let last=null;
+async function hybrid(){
+const ec={name:'ECDH',namedCurve:'P-256'},a=await crypto.subtle.generateKey(ec,false,['deriveBits']),b=await crypto.subtle.generateKey(ec,false,['deriveBits']);
+const s1=await crypto.subtle.deriveBits({name:'ECDH',public:b.publicKey},a.privateKey,256),s2=crypto.getRandomValues(new Uint8Array(32));
+const cat=new Uint8Array(64);cat.set(new Uint8Array(s1));cat.set(s2,32);
+const base=await crypto.subtle.importKey('raw',cat,'HKDF',false,['deriveKey']);
+const key=await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(32),info:new TextEncoder().encode('QuantumShield-hybrid')},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+return{key,s1,s2}}
+async function encLocal(){const o=$('#out');$('#dr').textContent='';
+try{const{key,s1,s2}=await hybrid(),iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode($('#msg').value||' ')));
+last={key,iv,ct};
+o.innerHTML=[['1. Classical secret (ECDH P-256, real)',hex(s1).slice(0,40)+'…'],['2. Post-quantum secret (ML-KEM, simulated in the browser)',hex(s2).slice(0,40)+'…'],['3. HKDF-SHA-256 mixes both secrets into one AES-256-GCM key','The key stays inside the browser and cannot be exported.'],['4. Ciphertext on the wire',hex(ct)],['Random IV (12 bytes)',hex(iv)]].map(x=>'<div class="step"><b>'+x[0]+'</b><span class="hex">'+x[1]+'</span></div>').join('');
+$('#dec').style.display='flex'}catch(e){o.textContent='Encryption failed: '+e.message+'. This demo needs a modern browser over HTTPS.'}};
+let srv=null;
+$('#enc').onclick=async()=>{const o=$('#out');$('#dr').textContent='';
+try{const r=await fetch('/api/secure-message',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:$('#msg').value||' '})});if(!r.ok)throw 0;srv=await r.json();
+o.innerHTML=srv.steps.map(x=>'<div class="step"><b>'+x[0]+'</b><span class="hex">'+x[1]+'</span></div>').join('');$('#dec').style.display='flex'}
+catch(e){srv=null;encLocal()}};
+async function dec(tamper){if(srv){const x=tamper?srv.tampered:srv.decrypted,r0=$('#dr');r0.className=x.ok?'ok':'bad';r0.textContent=x.text;return}const c=last.ct.slice(),r=$('#dr');if(tamper)c[0]^=1;
+try{const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:last.iv},last.key,c);r.className='ok';r.textContent='Bob decrypted: '+new TextDecoder().decode(p)}
+catch(e){r.className='bad';r.textContent='Authentication failed. The message was changed in transit, so Bob rejects it.'}}
+$('#d1').onclick=()=>dec(false);$('#d2').onclick=()=>dec(true);
+
+let rtimer;
+function serverReport(){clearTimeout(rtimer);rtimer=setTimeout(async()=>{if(!sel.size)return;try{const r=await fetch('/api/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({algorithms:[...sel]})});if(r.ok)$('#rt').value=(await r.json()).report}catch(e){}},200)}
+/* Report copy */
+$('#cp').onclick=async()=>{const t=$('#rt'),m=$('#cpm');try{await navigator.clipboard.writeText(t.value);m.textContent='Copied.'}catch(e){try{t.select();document.execCommand('copy');m.textContent='Copied.'}catch(e2){m.textContent='Select the text and copy it manually.'}}};
+
+/* Quiz */
+const Q=[['Which quantum algorithm breaks RSA and elliptic-curve cryptography?',['Grover’s algorithm','Shor’s algorithm','Dijkstra’s algorithm'],1],
+['What is the simplest fix for AES-128 against quantum attacks?',['Upgrade to AES-256','Switch to SHA-1','Nothing needs to change'],0],
+['What does “harvest now, decrypt later” mean?',['Deleting old keys regularly','Recording encrypted data today to decrypt it later','Hashing data faster'],1],
+['Which is a NIST post-quantum key exchange standard?',['RSA-OAEP','MD5','ML-KEM (Kyber)'],2],
+['Why use hybrid key exchange?',['It stays safe if either the classical or the post-quantum part holds','It is always faster','It removes the need for keys'],0]];
+let done=0,right=0;
+Q.forEach((q,i)=>{const c=document.createElement('div');c.className='q';c.innerHTML='<b>'+(i+1)+'. '+q[0]+'</b>';
+q[1].forEach((o,j)=>{const b=document.createElement('button');b.className='opt';b.textContent=o;b.onclick=()=>{if(c.dataset.d)return;c.dataset.d=1;done++;if(j==q[2]){right++;b.classList.add('good')}else{b.classList.add('wrong');c.children[q[2]+1].classList.add('good')}if(done==Q.length)$('#qs').textContent='Your score: '+right+' out of '+Q.length};c.append(b)});$('#quiz').append(c)});
+fetch('/api/health').then(r=>r.json()).then(h=>{const n=$('#modeinfo');n.textContent='Connected to the Python backend. This demo runs '+(h.kem_real?'a real ':'a simulated, NOT secure, ')+h.kem+' key exchange together with X25519, then encrypts with AES-256-GCM. The assistant uses '+(h.llm?'Claude':'the built-in knowledge base')+'.';if(h.kem_real){n.style.background='var(--okb)';n.style.borderLeftColor='var(--ok)'}}).catch(()=>{});
+render();
+</script></body></html>
